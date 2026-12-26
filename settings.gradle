@@ -20,6 +20,18 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
+// Redirect NeoForged Maven to the ForgeCDN mirror when the official host is unreachable.
+gradle.beforeProject { project ->
+    project.repositories.all { repo ->
+        if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+            def url = repo.url.toString()
+            if (url.startsWith('https://maven.neoforged.net/')) {
+                repo.url = uri(url.replace('https://maven.neoforged.net/', 'https://neoforged.forgecdn.net/'))
+            }
+        }
+    }
+}
+
 // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
 rootProject.name = 'Charm-of-Undying-Reborn'
 include('common')
